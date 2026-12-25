@@ -1,0 +1,20 @@
+# Visual Studio 生成目录与缓存
+.vs/
+/generate/
+/Release/
+/QOcctToVtk/Debug/
+*.suo
+*.user
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+*.tlog
+*.obj
+*.pdb
+*.idb
+*.iobj
+*.ipdb
+*.ipch
+*.ilk
+*.log

@@ -1,0 +1,121 @@
+#include "BaseHead2.h"
+#include <cmath>
+#include <Geom_BSplineCurve.hxx>
+#include <GeomAPI_PointsToBSpline.hxx>
+BaseHead2::BaseHead2()
+{
+	builderInfos.push_back({ "Length",3660,"mm" });
+	builderInfos.push_back({ "Radius",660,"mm" });
+}
+
+BaseHead2::~BaseHead2()
+{
+}
+
+bool BaseHead2::Build()
+{
+	m_shape.clear();
+	//构造母线
+	TopoDS_Wire generatrix = BuildSectionLine(builderInfos[0].value, builderInfos[1].value);
+	gp_Ax1 axis(gp_Pnt(0.0, 0.0, 0.0), gp_Dir(1.0, 0.0, 0.0));
+	TopoDS_Shape buildShape;
+	if (isSolid)
+	{
+		BRepBuilderAPI_MakeFace makeFace(generatrix);
+		if (!makeFace.IsDone())
+		{
+			std::cout << "MakeFace failed" << std::endl;
+			return false;
+		}
+		BRepPrimAPI_MakeRevol revol(makeFace, axis, 2.0 * M_PI, Standard_True);
+		if (!revol.IsDone())
+			return false;
+		buildShape = revol.Shape();
+		m_shape.insert(QStringLiteral("实体"), buildShape);
+	}
+	else
+	{
+		//绕x轴旋转成壳体
+		BRepPrimAPI_MakeRevol revol(generatrix, axis, 2.0 * M_PI, Standard_True);
+		if (!revol.IsDone())
+			return false;
+		buildShape = revol.Shape();
+		m_shape.insert(QStringLiteral("壳体"), buildShape);
+	}
+
+	return true;
+}
+
+int BaseHead2::BuilderType() const
+{
+	return 0x005;
+}
+
+const QMap<QString, TopoDS_Shape>& BaseHead2::Shape() const
+{
+	return m_shape;
+}
+
+void BaseHead2::SetParams(std::vector<ParaInfo> params)
+{
+	this->builderInfos = params;
+}
+
+const std::vector<ParaInfo>& BaseHead2::Params() const
+{
+	return builderInfos;
+}
+void BaseHead2::setSolid(bool isSoild)
+{
+	this->isSolid = isSoild;
+}
+
+bool BaseHead2::getSolid() const
+{
+	return this->isSolid;
+}
+
+std::vector<double> BaseHead2::GenerateRadiusSet(double Radius)
+{
+	std::vector<double> m_radiusSet;
+	//定义法则曲线
+	for (double i = 0; i <= 1; i += 0.001)
+	{
+		double R = 2 * Radius * i - (pow(i,2))*Radius;
+		m_radiusSet.push_back(R);
+	}
+	return m_radiusSet;
+}
+
+TopoDS_Wire BaseHead2::BuildSectionLine(double Length, double Radius)
+{
+	radiusSet.clear();
+	radiusSet = GenerateRadiusSet(Radius);
+	double Interpolation = Length / radiusSet.size();
+	int numPoints = radiusSet.size();
+	TColgp_Array1OfPnt poles(1, numPoints);
+	for (int i = 0; i < numPoints; ++i)
+	{
+		double x = (i == numPoints - 1) ? Length : (Length * i) / (numPoints - 1);
+		poles.SetValue(i + 1, gp_Pnt(x, radiusSet[i], 0.0));
+	}
+	Handle(Geom_BSplineCurve) curve = GeomAPI_PointsToBSpline(poles, 4, 10, GeomAbs_C2, 1e-3);
+	TopoDS_Edge edge = BRepBuilderAPI_MakeEdge(curve);
+	if (isSolid)
+	{
+		gp_Pnt lastPnt = poles.Value(numPoints);
+		gp_Pnt startPnt = poles.Value(1);
+		gp_Pnt endPnt(Length, 0.0, 0.0);
+		TopoDS_Edge tailEdge = BRepBuilderAPI_MakeEdge(lastPnt, endPnt);
+		TopoDS_Edge axisEdge = BRepBuilderAPI_MakeEdge(endPnt, startPnt);
+		BRepBuilderAPI_MakeWire wire;
+		wire.Add(edge);
+		wire.Add(tailEdge);
+		wire.Add(axisEdge);
+		return wire.Wire();
+	}
+	BRepBuilderAPI_MakeWire wire;
+	wire.Add(edge);
+	return wire.Wire();
+}
+

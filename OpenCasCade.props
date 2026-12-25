@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ImportGroup Label="PropertySheets" />
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalIncludeDirectories>$(SolutionDir)QOcctToVtk2026-4-3\Gmesh\include;$(SolutionDir)QOcctToVtk2026-4-3\opencascade-7.7.0%28x86%29\inc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(SolutionDir)QOcctToVtk2026-4-3\Gmesh;$(SolutionDir)QOcctToVtk2026-4-3\opencascade-7.7.0%28x86%29\win32\vc14\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>TKernel.lib;TKMath.lib;TKBool.lib;TKBO.lib;TKBRep.lib;TKTopAlgo.lib;TKGeomBase.lib;TKGeomAlgo.lib;TKXSBase.lib;TKG2d.lib;TKG3d.lib;TKShHealing.lib;TKOffset.lib;TKSTEP.lib;TKSTEPBase.lib;TKPrim.lib;TKMesh.lib;TKIVtk.lib;TKService.lib;TKOpenGl.lib;TKV3d.lib;TKCAF.lib;TKXCAF.lib;TKLCAF.lib;TKXDESTEP.lib;TKSTL.lib;gmsh.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup />
+</Project>
